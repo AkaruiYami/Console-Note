@@ -10,7 +10,6 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $Repo = 'AkaruiYami/Console-Note'
-$Headers = @{ 'User-Agent' = 'console-note-installer' }
 
 switch -Regex ($env:PROCESSOR_ARCHITECTURE) {
     '^(AMD64|ARM64)$' { $target = 'x86_64-pc-windows-msvc' }
@@ -18,7 +17,8 @@ switch -Regex ($env:PROCESSOR_ARCHITECTURE) {
 }
 
 if ($Version -eq 'latest') {
-    $release = Invoke-RestMethod @Headers -Uri "https://api.github.com/repos/$Repo/releases/latest"
+    $release = Invoke-RestMethod -UserAgent 'console-note-installer' -UseBasicParsing `
+        -Uri "https://api.github.com/repos/$Repo/releases/latest"
     $tag = $release.tag_name
 } else {
     $tag = $Version
@@ -34,12 +34,19 @@ try {
     New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
     $zipPath = Join-Path $tempRoot $asset
 
-    Invoke-WebRequest @Headers -Uri "$baseUrl/$asset" -OutFile $zipPath
-    Invoke-WebRequest @Headers -Uri "$baseUrl/$asset.sha256" -OutFile "$zipPath.sha256"
+    Invoke-WebRequest -UserAgent 'console-note-installer' -UseBasicParsing `
+        -Uri "$baseUrl/$asset" -OutFile $zipPath
+    Invoke-WebRequest -UserAgent 'console-note-installer' -UseBasicParsing `
+        -Uri "$baseUrl/$asset.sha256" -OutFile "$zipPath.sha256"
 
-    $expected = ((Get-Content "$zipPath.sha256" -Raw).Split() | Where-Object { $_ }).ToLower()
-    $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()
-    if ($expected -ne $actual) {
+    $checksum = [string](Get-Content -LiteralPath "$zipPath.sha256" -Raw)
+    $expected = ($checksum.Trim() -split '\s+', 2)[0]
+    if ($expected -cnotmatch '\A[0-9A-Fa-f]{64}\z') {
+        throw "Invalid SHA-256 digest in $asset.sha256"
+    }
+
+    $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+    if ($expected -ine $actual) {
         throw "Checksum mismatch: expected $expected, got $actual"
     }
 

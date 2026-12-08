@@ -14,7 +14,7 @@ Compression=lzma
 SolidCompression=yes
 UninstallDisplayIcon={app}\console_note.exe
 [Files]
-Source: "target\x86_64-pc-windows-msvc\release\console_note.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\target\x86_64-pc-windows-msvc\release\console_note.exe"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\Console Note"; Filename: "{cmd}"; Parameters: "/K ""{app}\console_note.exe"""; WorkingDir: "{app}"
 Name: "{group}\Uninstall Console Note"; Filename: "{uninstallexe}"
