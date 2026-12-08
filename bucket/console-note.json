@@ -1,12 +1,12 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Simple command-line note-taking app with TUI and CLI, storing notes as Markdown files",
   "homepage": "https://github.com/AkaruiYami/Console-Note",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/AkaruiYami/Console-Note/releases/download/v0.3.0/console_note-x86_64-pc-windows-msvc.zip",
-      "hash": "b0c6635f33577ea639b8362c3657fa3d0cc9ac742b394e32aeac70af193538a2"
+      "url": "https://github.com/AkaruiYami/Console-Note/releases/download/v0.3.1/console_note-x86_64-pc-windows-msvc.zip",
+      "hash": "5b96401fa9ef5b1015e9c8593ea7b9c6f81684d7000f2cff1ad349c3370cd68d"
     }
   },
   "bin": "console_note.exe"
